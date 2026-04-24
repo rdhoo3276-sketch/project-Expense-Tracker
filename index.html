@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Expense Tracker</title>
+        <style>
+            :root {
+                --bg-body: #1a1a2e;
+                --bg-container: #ffffff;
+                --text-primary: #1a1a2e;
+                --text-secondary: #555;
+                --card-green: #e8f5e9;
+                --card-red: #fce4ec;
+                --card-blue: #e3f2fd;
+                --text-pemasukan: #166534;
+                --text-pengeluaran: #9f1239;
+            }
+
+            .dark {
+                --bg-body: #0f1121;
+                --bg-container: #1e2937;
+                --text-primary: #e2e8f0;
+                --text-secondary: #94a3b8;
+                --card-green: #14532d;
+                --card-red: #4c1d2f;
+                --card-blue: #0f172a;
+                --text-pemasukan: #86efac;
+                --text-pengeluaran: #fac5a5;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: system-ui, -apple-system, Arial, sans-serif;
+                background: var(--bg-body);
+                color: var(--text-primary);
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                min-height: 100vh;
+                padding: 40px 20px;
+                transition: background 0.3s ease;
+            }
+
+            .container {
+                background: var(--bg-container);
+                border-radius: 16px;
+                padding: 28px;
+                width: 100%;
+                max-width: 620px;
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+                transition: background 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 28px;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+                font-weight: 700;
+                color: var(--text-primary);
+            }
+
+            /* Summary Cards */
+            .summary {
+                display: flex;
+                gap: 14px;
+                margin-bottom: 26px;
+            }
+
+            .summary-card {
+                flex: 1;
+                border-radius: 12px;
+                padding: 16px 14px;
+                text-align: center;
+                transition: all 0.3s ease;
+            }
+
+            .summary-card p:first-child {
+                font-size: 13px;
+                color: var(--text-secondary);
+                margin-bottom: 6px;
+            }
+
+            .summary-card p:last-child {
+                font-size: 1.4rem;
+                font-weight: 700;
+            }
+
+        
+            #totalPemasukan {
+                font-weight: 800 !important;
+                letter-spacing: 0.3px;
+                color: #0b8d3b;
+            }
+
+            /* Filter Buttons */
+            .filter-group {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 22px;
+            }
+
+            .filter-btn {
+                flex: 1;
+                padding: 11px 18px;
+                border: none;
+                border-radius: 10px;
+                font-size: 14.5px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                background: #f1f5f9;
+                color: var(--text-primary);
+            }
+
+            .filter-btn:active,
+            .filter-btn:focus {
+                background: #1a1a2e;
+                color: white;
+                transform: scale(0.97);
+            }
+
+            /* Form Input */
+            .form-input {
+                margin-bottom: 26px;
+            }
+
+            input, select, button {
+                width: 100%;
+                padding: 13px 16px;
+                border: 2px solid #e2e8f0;
+                border-radius: 10px;
+                font-size: 16px;
+                transition: border 0.2s ease;
+            }
+
+            input:focus, select:focus {
+                border-color: #1a1a2e;
+                outline: none;
+            }
+
+            .form-row {
+                display: flex;
+                gap: 14px;
+                margin-bottom: 14px;
+            }
+
+            .form-row input,
+            .form-row select {
+                flex: 1;
+            }
+
+            /* Add Button */
+            .btn-tambah {
+                background: #1a1a2e;
+                color: white;
+                border: none;
+                font-weight: 600;
+                padding: 15px;
+                font-size: 16.5px;
+                border-radius: 10px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .btn-tambah:hover {
+                background: #111827;
+                transform: translateY(-1px);
+            }
+
+            /* List & Empty State */
+            #listTransaksi {
+                margin-top: 10px;
+            }
+
+            #infoKosong {
+                text-align: center;
+                color: var(--text-secondary);
+                font-size: 14.5px;
+                padding: 50px 20px;
+                font-style: italic;
+            }
+
+            /* Dark Mode Toggle */
+            #darkModeToggle {
+                background: none;
+                border: none;
+                font-size: 28px;
+                cursor: pointer;
+                padding: 6px;
+                border-radius: 50%;
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: transform 0.3s ease;
+            }
+
+            #darkModeToggle:hover {
+                background: rgba(0, 0, 0, 0.08);
+                transform: rotate(25deg);
+            }
+
+            .dark #darkModeToggle:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            .transaksi-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 14px;
+                border-radius: 10px;
+                margin-bottom: 12px;
+                background: var(--bg-container);
+                border: 1px solid #e2e8f0;
+            }
+
+            .dark .transaksi-item {
+                background: #334155;
+                color: #e2e8f0;
+            }
+
+            .transaksi-item.pemasukan {
+                border-left: 5px solid #16a34a;
+            }
+
+            .transaksi-item.pengeluaran {
+                border-left: 5px solid #ef4444;
+            }
+        
+            @media (max-width: 480px) {
+                body { padding: 20px 12px; }
+                .container { padding: 22px; max-width: 100%; border-radius: 14px; }
+                h1 { font-size: 1.55rem; }
+            }
+
+            @media (min-width: 768px) {
+                body { padding: 50px 30px; }
+                .container { max-width: 820px; padding: 32px; }
+                h1 { font-size: 1.9rem; }
+            }
+
+            @media (min-width: 1024px) {
+                .container { max-width: 860px; }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>💰 Expense Tracker</h1>
+                <button id="darkModeToggle" aria-label="Toggle Dark Mode">🌙</button>
+            </div>
+
+            <div class="summary">
+                <div class="summary-card" style="background: var(--card-green);">
+                    <p>Pemasukan</p>
+                    <p id="totalPemasukan">Rp 0</p>
+                </div>
+                <div class="summary-card" style="background: var(--card-red);">
+                    <p>Pengeluaran</p>
+                    <p id="totalPengeluaran">Rp 0</p>
+                </div>
+                <div class="summary-card" style="background: var(--card-blue);">
+                    <p>Saldo</p>
+                    <p id="saldo">Rp 0</p>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <button onclick="filterTransaksi('semua')" id="btn-semua" class="filter-btn">Semua</button>
+                <button onclick="filterTransaksi('pemasukan')" id="btn-pemasukan" class="filter-btn">Pemasukan</button>
+                <button onclick="filterTransaksi('pengeluaran')" id="btn-pengeluaran" class="filter-btn">Pengeluaran</button>
+            </div>
+
+            <div class="form-input">
+                <input type="text" id="inputKeterangan" placeholder="Keterangan (contoh: Makan Siang)">
+                <div class="form-row">
+                    <input type="number" id="inputJumlah" placeholder="Jumlah (Rp)">
+                    <select id="inputTipe">
+                        <option value="pengeluaran">Pengeluaran</option>
+                        <option value="pemasukan">Pemasukan</option>
+                    </select>
+                </div>
+                <input type="date" id="inputTanggal">
+                <select id="inputKategori">
+                    <option value="makanan">🍔 Makanan</option>
+                    <option value="trasnport">🚗 Trasnport</option>
+                    <option value="belanja">🛍️ Belanja</option>
+                    <option value="hiburan">🎮 Hiburan</option>
+                    <option value="kesehatan">💊 Kesehatan</option>
+                    <option value="lainnya">📦 Lainnya</option>
+                </select>
+                <button onclick="tambahTransaksi()" class="btn-tambah">+ Tambah Transaksi</button>
+            </div>
+
+ <!-- MODAL EDIT -->
+    <div id="modalEdit" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; justify-content:center; align-items:center;">
+        <div style="background:var(--bg-container); padding:28px; border-radius:16px; width:90%; max-width:500px;">
+         <h2 style="margin-bottom:20px; color:var(--text-primary);">Edit Transaksi</h2>
+        
+        <input type="text" id="editKeterangan" placeholder="Keterangan" style="width:100%; padding:12px; margin-bottom:12px; border:2px solid #e2e8f0; border-radius:8px; font-size:16px;">
+        
+        <input type="number" id="editJumlah" placeholder="Jumlah (Rp)" style="width:100%; padding:12px; margin-bottom:12px; border:2px solid #e2e8f0; border-radius:8px; font-size:16px;">
+        
+        <select id="editTipe" style="width:100%; padding:12px; margin-bottom:12px; border:2px solid #e2e8f0; border-radius:8px; font-size:16px;">
+            <option value="pengeluaran">Pengeluaran</option>
+            <option value="pemasukan">Pemasukan</option>
+        </select>
+        
+        <input type="date" id="editTanggal" style="width:100%; padding:12px; margin-bottom:12px; border:2px solid #e2e8f0; border-radius:8px; font-size:16px;">
+        
+        <select id="editKategori" style="width:100%; padding:12px; margin-bottom:20px; border:2px solid #e2e8f0; border-radius:8px; font-size:16px;">
+            <option value="makanan">🍔 Makanan</option>
+            <option value="trasnport">🚗 Trasnport</option>
+            <option value="belanja">🛍️ Belanja</option>
+            <option value="hiburan">🎮 Hiburan</option>
+            <option value="kesehatan">💊 Kesehatan</option>
+            <option value="lainnya">📦 Lainnya</option>
+        </select>
+        
+        <div style="display:flex; gap:10px;">
+            <button onclick="simpanEdit()" style="flex:1; background:#1a1a2e; color:white; padding:12px; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Simpan</button>
+            <button onclick="tutupModal()" style="flex:1; background:#ccc; color:#000; padding:12px; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Batal</button>
+        </div>
+    </div>
+</div>
+
+            <div id="listTransaksi"></div>
+            <p id="infoKosong">Belum ada transaksi</p>
+        </div>
+
+        <script src="script.js"></script>
+    </body>
+</html>
